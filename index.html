@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروع فجوات كيركوود - التحليل الكامل (المشروع الأول + الثاني)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; }
+        h1 { text-align: center; color: #38bdf8; margin-bottom: 6px; font-size: 1.9em; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 8px; font-size: 1.1em; }
+        .student { text-align: center; color: #64748b; margin-bottom: 28px; font-size: 0.95em; }
+        .section-title { text-align: center; color: #fbbf24; font-size: 1.4em; margin: 35px 0 18px; border-bottom: 2px solid #334155; padding-bottom: 10px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: #1e293b; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #334155; }
+        .stat-card .label { color: #94a3b8; font-size: 0.85em; margin-bottom: 5px; }
+        .stat-card .value { color: #38bdf8; font-size: 1.8em; font-weight: bold; }
+        .stat-card .value.orange { color: #fbbf24; }
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .chart-box { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+        .chart-box.full { grid-column: 1 / -1; }
+        .chart-box h3 { color: #38bdf8; margin-bottom: 15px; text-align: center; }
+        canvas { max-height: 420px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #1e3a5f; color: #38bdf8; padding: 12px 8px; text-align: center; font-size: 0.85em; position: sticky; top: 0; }
+        td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #334155; font-size: 0.85em; }
+        tr:hover td { background: #1e293b; }
+        tr:nth-child(even) td { background: rgba(30,41,59,0.5); }
+        .table-container { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; max-height: 500px; overflow-y: auto; }
+        .table-container h3 { color: #38bdf8; margin-bottom: 15px; text-align: center; }
+        .analysis { background: #1e293b; border-radius: 12px; padding: 25px; border: 1px solid #334155; margin-bottom: 30px; line-height: 1.8; }
+        .analysis h3 { color: #38bdf8; margin-bottom: 15px; }
+        .analysis p { margin-bottom: 10px; color: #cbd5e1; }
+        .highlight { color: #fbbf24; font-weight: bold; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; }
+        .badge.near { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid #fbbf24; }
+        .badge.far { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid #38bdf8; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .charts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<h1>فجوات كيركوود في حزام الكويكبات</h1>
+<div class="subtitle">المشروع الكامل: التوزيع حسب المحور شبه الرئيسي + الاختلاف المركزي (e) والحضيض (q) عند الرنينات</div>
+<div class="student">عرض وتحليل أول 31 صخرة كويكبية من الحزام الرئيسي</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">عدد الكويكبات</div>
+        <div class="value">31</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">نطاق المحاور a (AU)</div>
+        <div class="value">2.202 – 3.162</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">متوسط الاختلاف المركزي e</div>
+        <div class="value">0.158</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">قرب الرنين (داخل الفجوة)</div>
+        <div class="value orange">7 من 31</div>
+    </div>
+</div>
+
+<div class="section-title">المشروع الأول: توزيع الكويكبات حسب المحور شبه الرئيسي (a)</div>
+
+<div class="analysis">
+    <h3>تحليل المشروع الأول</h3>
+    <p><span class="highlight">1. التوزيع:</span> البيانات تُظهر توزيع 31 صخرة كويكبية من الحزام الرئيسي حسب المحور شبه الرئيسي (a)، مع نطاق من <span class="highlight">2.202 AU</span> (Flora) إلى <span class="highlight">3.162 AU</span> (Euphrosyne).</p>
+    <p><span class="highlight">2. الأعداد (Count):</span> أعلى عدد مُسجّل هو <span class="highlight">80,788</span> كويكب في النطاق (2.60 – 2.65 AU) حيث تقع Irene، وأقل عدد مُسجّل هو <span class="highlight">116</span> في نطاق Juno، بينما النطاقات الخارجية (3.25 – 3.50 AU) تُظهر صفرًا.</p>
+    <p><span class="highlight">3. الفجوات:</span> الانخفاضات الواضحة في الأعداد عند النطاقات المقابلة لرنينات كيركوود تُظهر الفجوات في التوزيع، وأبرزها منطقة ما بعد 3.0 AU التي تنعدم فيها الأعداد.</p>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-box full">
+        <h3>عدد الكويكبات لكل نطاق (AU) - التوزيع الأعمدة</h3>
+        <canvas id="barChart"></canvas>
+    </div>
+    <div class="chart-box full">
+        <h3>خط الترند - عدد الكويكبات عبر النطاقات (تظهر الفجوات)</h3>
+        <canvas id="lineChart"></canvas>
+    </div>
+</div>
+
+<div class="section-title">المشروع الثاني: الاختلاف المركزي (e) والحضيض (q) قرب الرنينات</div>
+
+<div class="analysis">
+    <h3>تحليل المشروع الثاني</h3>
+    <p><span class="highlight">1. الفجوات (الرنينات):</span> فجوات كيركوود هي نطاقات المحاور a التي تختفي فيها الكويكبات بسبب الرنين الحركي مع المشتري. أهم الرنينات في نطاق العينة: <span class="highlight">3:1 عند 2.50 AU</span>، <span class="highlight">8:3 عند 2.71 AU</span>، <span class="highlight">5:2 عند 2.82 AU</span>، <span class="highlight">7:3 عند 2.96 AU</span>، و<span class="highlight">9:4 عند 3.03 AU</span>.</p>
+    <p><span class="highlight">2. التصنيف:</span> اعتبرنا الكويكب «قريبًا من الفجوة» إذا كان بعده عن مركز الرنين أقل من 0.05 AU. بهذا المعيار <span class="highlight">7 من 31</span> كويكبًا داخل نطاق الرنين: Juno (8:3)، Parthenope (3:1)، Psyche (7:3)، Thetis (3:1)، Melpomene (7:2)، Kalliope (7:3)، و Bellona (5:2).</p>
+    <p><span class="highlight">3. هل يختلف الاختلاف المركزي؟</span> متوسط e للكويكبات قرب الفجوات = <span class="highlight">0.155</span> (وسيط 0.135)، وخارجها = <span class="highlight">0.159</span> (وسيط 0.160). الفرق <span class="highlight">ضئيل جدًا وغير جوهري</span>، بل إن المتوسط داخل الفجوات <span class="highlight">أصغر قليلًا</span> وليس أكبر. أي أن عينة أول 31 صخرة <span class="highlight">لا تُظهر أن الاختلاف المركزي أكبر داخل الفجوات</span>.</p>
+    <p><span class="highlight">4. الحضيض (q = a(1−e)):</span> متوسط الحضيض قرب الفجوات = <span class="highlight">2.237 AU</span> مقابل <span class="highlight">2.166 AU</span> خارجها، أي أعلى قليلًا داخل نطاق الرنين بسبب انزياح المحاور في العينة.</p>
+    <p><span class="highlight">5. مقارنة مع حزام كويبر:</span> الكويكبات خارج الفجوات في هذه العينة متوسط e = 0.159، قريب من متوسط الحزام الرئيسي (~0.14). أما حزام كويبر فيختلف: كلاسيكياته متوسط e صغير (~0.07) عند a ≈ 42–47 AU، بينما القرص المبعثر يصل فيه e إلى 0.3–0.9. المقارنة داخل الحزام تُظهر تشابهًا، والمقارنة مع كويبر تُظهر اختلافًا بسبب بيئة المشتري ونيبتون.</p>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-box full">
+        <h3>الاختلاف المركزي (e) مقابل a مع مواقع الرنينات (الخطوط الحمراء)</h3>
+        <canvas id="scatterChart"></canvas>
+    </div>
+    <div class="chart-box">
+        <h3>متوسط الاختلاف المركزي: داخل الفجوات مقابل خارجها</h3>
+        <canvas id="barEChart"></canvas>
+    </div>
+    <div class="chart-box">
+        <h3>متوسط الحضيض (q): داخل الفجوات مقابل خارجها</h3>
+        <canvas id="barQChart"></canvas>
+    </div>
+</div>
+
+<div class="section-title">الجدول الكامل: a, e, q, وأقرب رنين لكل كويكب</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>الكويكب</th>
+                <th>a (AU)</th>
+                <th>e</th>
+                <th>q (AU)</th>
+                <th>أقرب رنين</th>
+                <th>موضع الرنين</th>
+                <th>البعد عن الرنين</th>
+                <th>التصنيف</th>
+            </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+    </table>
+</div>
+
+<script>
+const resonances = [
+    { label: "4:1", a: 2.065 }, { label: "7:2", a: 2.257 }, { label: "3:1", a: 2.501 },
+    { label: "8:3", a: 2.706 }, { label: "5:2", a: 2.825 }, { label: "7:3", a: 2.958 },
+    { label: "9:4", a: 3.030 }, { label: "11:5", a: 3.076 }, { label: "2:1", a: 3.278 }
+];
+
+const asteroids = [
+    { name: "1 Ceres",       a: 2.766, e: 0.0797, res: "5:2",  aRes: 2.825, d: -0.059, near: false },
+    { name: "2 Pallas",      a: 2.770, e: 0.2307, res: "5:2",  aRes: 2.825, d: -0.055, near: false },
+    { name: "3 Juno",        a: 2.671, e: 0.2557, res: "8:3",  aRes: 2.706, d: -0.035, near: true },
+    { name: "4 Vesta",       a: 2.361, e: 0.0902, res: "7:2",  aRes: 2.257, d: 0.104,  near: false },
+    { name: "5 Astraea",     a: 2.577, e: 0.1876, res: "3:1",  aRes: 2.501, d: 0.076,  near: false },
+    { name: "6 Hebe",        a: 2.426, e: 0.2023, res: "3:1",  aRes: 2.501, d: -0.075, near: false },
+    { name: "7 Iris",        a: 2.386, e: 0.2303, res: "3:1",  aRes: 2.501, d: -0.115, near: false },
+    { name: "8 Flora",       a: 2.202, e: 0.1562, res: "7:2",  aRes: 2.257, d: -0.055, near: false },
+    { name: "9 Metis",       a: 2.387, e: 0.1225, res: "3:1",  aRes: 2.501, d: -0.114, near: false },
+    { name: "10 Hygiea",     a: 3.151, e: 0.1067, res: "11:5", aRes: 3.076, d: 0.075,  near: false },
+    { name: "11 Parthenope", a: 2.452, e: 0.1009, res: "3:1",  aRes: 2.501, d: -0.049, near: true },
+    { name: "12 Victoria",   a: 2.335, e: 0.2197, res: "7:2",  aRes: 2.257, d: 0.078,  near: false },
+    { name: "13 Egeria",     a: 2.576, e: 0.0846, res: "3:1",  aRes: 2.501, d: 0.075,  near: false },
+    { name: "14 Irene",      a: 2.588, e: 0.1628, res: "3:1",  aRes: 2.501, d: 0.087,  near: false },
+    { name: "15 Eunomia",    a: 2.642, e: 0.1878, res: "8:3",  aRes: 2.706, d: -0.064, near: false },
+    { name: "16 Psyche",     a: 2.926, e: 0.1349, res: "7:3",  aRes: 2.958, d: -0.032, near: true },
+    { name: "17 Thetis",     a: 2.473, e: 0.1308, res: "3:1",  aRes: 2.501, d: -0.028, near: true },
+    { name: "18 Melpomene",  a: 2.296, e: 0.2178, res: "7:2",  aRes: 2.257, d: 0.039,  near: true },
+    { name: "19 Fortuna",    a: 2.442, e: 0.1581, res: "3:1",  aRes: 2.501, d: -0.059, near: false },
+    { name: "20 Massalia",   a: 2.408, e: 0.1436, res: "3:1",  aRes: 2.501, d: -0.093, near: false },
+    { name: "21 Lutetia",    a: 2.434, e: 0.1648, res: "3:1",  aRes: 2.501, d: -0.067, near: false },
+    { name: "22 Kalliope",   a: 2.909, e: 0.0988, res: "7:3",  aRes: 2.958, d: -0.049, near: true },
+    { name: "23 Thalia",     a: 2.629, e: 0.2313, res: "8:3",  aRes: 2.706, d: -0.077, near: false },
+    { name: "24 Themis",     a: 3.144, e: 0.1154, res: "11:5", aRes: 3.076, d: 0.068,  near: false },
+    { name: "25 Phocaea",    a: 2.401, e: 0.2538, res: "3:1",  aRes: 2.501, d: -0.100, near: false },
+    { name: "26 Proserpina", a: 2.655, e: 0.0887, res: "8:3",  aRes: 2.706, d: -0.051, near: false },
+    { name: "27 Euterpe",    a: 2.347, e: 0.1716, res: "7:2",  aRes: 2.257, d: 0.090,  near: false },
+    { name: "28 Bellona",    a: 2.778, e: 0.1490, res: "5:2",  aRes: 2.825, d: -0.047, near: true },
+    { name: "29 Amphitrite", a: 2.555, e: 0.0732, res: "3:1",  aRes: 2.501, d: 0.054,  near: false },
+    { name: "30 Urania",     a: 2.365, e: 0.1266, res: "7:2",  aRes: 2.257, d: 0.108,  near: false },
+    { name: "31 Euphrosyne", a: 3.162, e: 0.2158, res: "11:5", aRes: 3.076, d: 0.086,  near: false }
+];
+
+asteroids.forEach(d => d.q = +(d.a * (1 - d.e)).toFixed(3));
+
+const tbody = document.getElementById('dataTable');
+asteroids.forEach((d, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${d.name}</td>
+        <td>${d.a.toFixed(3)}</td>
+        <td>${d.e.toFixed(4)}</td>
+        <td>${d.q.toFixed(3)}</td>
+        <td>${d.res}</td>
+        <td>${d.aRes.toFixed(3)}</td>
+        <td>${(d.d >= 0 ? '+' : '') + d.d.toFixed(3)}</td>
+        <td><span class="badge ${d.near ? 'near' : 'far'}">${d.near ? 'داخل الفجوة' : 'خارج الفجوة'}</span></td>
+    `;
+    tbody.appendChild(tr);
+});
+
+const axisColor = '#94a3b8';
+const gridColor = '#334155';
+const mean = arr => arr.reduce((s, v) => s + v, 0) / arr.length;
+
+// المشروع الأول: البيانات حسب النطاقات
+const bins = [
+    { center: 2.025, count: 524, name: "Pallas" },
+    { center: 2.075, count: 116, name: "Juno" },
+    { center: 2.125, count: 2584, name: "Vesta" },
+    { center: 2.175, count: 16172, name: "Astraea" },
+    { center: 2.225, count: 33709, name: "Hebe" },
+    { center: 2.275, count: 48520, name: "Iris" },
+    { center: 2.325, count: 63762, name: "Flora" },
+    { center: 2.375, count: 68928, name: "Metis" },
+    { center: 2.425, count: 52167, name: "Hygiea" },
+    { center: 2.475, count: 19886, name: "Parthenope" },
+    { center: 2.525, count: 33323, name: "Victoria" },
+    { center: 2.575, count: 76752, name: "Egeria" },
+    { center: 2.625, count: 80788, name: "Irene" },
+    { center: 2.675, count: 71323, name: "Eunomia" },
+    { center: 2.725, count: 63452, name: "Psyche" },
+    { center: 2.775, count: 62354, name: "Thetis" },
+    { center: 2.825, count: 19907, name: "Melpomene" },
+    { center: 2.875, count: 23775, name: "Fortuna" },
+    { center: 2.925, count: 18793, name: "Massalia" },
+    { center: 2.975, count: 31753, name: "Lutetia" },
+    { center: 3.025, count: 48785, name: "Kalliope" },
+    { center: 3.075, count: 67525, name: "Thalia" },
+    { center: 3.125, count: 75167, name: "Themis" },
+    { center: 3.175, count: 68088, name: "Phocaea" },
+    { center: 3.225, count: 422, name: "Proserpina" },
+    { center: 3.275, count: 0, name: "Euterpe" },
+    { center: 3.325, count: 0, name: "Bellona" },
+    { center: 3.375, count: 0, name: "Amphitrite" },
+    { center: 3.425, count: 0, name: "Urania" },
+    { center: 3.475, count: 0, name: "Euphrosyne" }
+];
+const binLabels = bins.map(b => b.center.toFixed(3));
+const binCounts = bins.map(b => b.count);
+const maxCount = Math.max(...binCounts);
+
+// بار: عدد الكويكبات لكل نطاق
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: binLabels,
+        datasets: [{
+            label: 'عدد الكويكبات',
+            data: binCounts,
+            backgroundColor: binCounts.map(c => {
+                const r = c / maxCount;
+                return `rgb(${Math.round(56 + r * 100)},${Math.round(189 - r * 50)},${Math.round(248 - r * 100)})`;
+            }),
+            borderColor: '#38bdf8',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: axisColor } },
+            tooltip: {
+                callbacks: {
+                    title: (items) => `النطاق: ${(bins[items[0].dataIndex].center - 0.025).toFixed(2)} - ${(bins[items[0].dataIndex].center + 0.025).toFixed(2)} AU`,
+                    label: (item) => `العدد: ${item.raw.toLocaleString()} (${bins[item.dataIndex].name})`
+                }
+            }
+        },
+        scales: {
+            x: { ticks: { color: axisColor, maxRotation: 45 }, grid: { color: gridColor }, title: { display: true, text: 'مركز النطاق (AU)', color: axisColor } },
+            y: { ticks: { color: axisColor }, grid: { color: gridColor }, title: { display: true, text: 'عدد الكويكبات', color: axisColor } }
+        }
+    }
+});
+
+// خط الترند
+new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+        labels: binLabels,
+        datasets: [{
+            label: 'عدد الكويكبات',
+            data: binCounts,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.1)',
+            fill: true,
+            tension: 0.3,
+            pointBackgroundColor: '#fbbf24',
+            pointBorderColor: '#fbbf24',
+            pointRadius: 4,
+            pointHoverRadius: 7
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: axisColor } },
+            tooltip: {
+                callbacks: {
+                    title: (items) => `النطاق: ${(bins[items[0].dataIndex].center - 0.025).toFixed(2)} - ${(bins[items[0].dataIndex].center + 0.025).toFixed(2)} AU`,
+                    afterLabel: (item) => `الكويكب الممثل: ${bins[item.dataIndex].name}`
+                }
+            }
+        },
+        scales: {
+            x: { ticks: { color: axisColor, maxRotation: 45 }, grid: { color: gridColor }, title: { display: true, text: 'مركز النطاق (AU)', color: axisColor } },
+            y: { ticks: { color: axisColor }, grid: { color: gridColor }, title: { display: true, text: 'عدد الكويكبات', color: axisColor } }
+        }
+    }
+});
+
+// مبعثر e vs a مع خطوط الرنين
+new Chart(document.getElementById('scatterChart'), {
+    type: 'scatter',
+    data: {
+        datasets: [
+            {
+                label: 'خارج الفجوة',
+                data: asteroids.filter(d => !d.near).map(d => ({ x: d.a, y: d.e })),
+                backgroundColor: '#38bdf8',
+                borderColor: '#38bdf8',
+                pointRadius: 7,
+                pointHoverRadius: 10
+            },
+            {
+                label: 'داخل الفجوة (قرب الرنين)',
+                data: asteroids.filter(d => d.near).map(d => ({ x: d.a, y: d.e })),
+                backgroundColor: '#fbbf24',
+                borderColor: '#fbbf24',
+                pointRadius: 8,
+                pointHoverRadius: 11
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: axisColor } },
+            tooltip: {
+                callbacks: {
+                    label: (item) => {
+                        const d = asteroids.find(o => o.a === item.raw.x && o.e === item.raw.y);
+                        return `${d.name}: a = ${d.a} AU, e = ${d.e.toFixed(4)}, q = ${d.q} AU`;
+                    }
+                }
+            }
+        },
+        scales: {
+            x: {
+                min: 2.1, max: 3.3,
+                ticks: { color: axisColor },
+                grid: { color: gridColor },
+                title: { display: true, text: 'المحور شبه الرئيسي a (AU)', color: axisColor }
+            },
+            y: {
+                min: 0, max: 0.28,
+                ticks: { color: axisColor },
+                grid: { color: gridColor },
+                title: { display: true, text: 'الاختلاف المركزي e', color: axisColor }
+            }
+        }
+    },
+    plugins: [{
+        id: 'resonanceLines',
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            const xScale = chart.scales.x;
+            const yScale = chart.scales.y;
+            ctx.save();
+            ctx.font = '10px sans-serif';
+            resonances.forEach(r => {
+                const x = xScale.getPixelForValue(r.a);
+                ctx.strokeStyle = 'rgba(248,113,113,0.55)';
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x, yScale.getPixelForValue(0));
+                ctx.lineTo(x, yScale.getPixelForValue(0.28));
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f87171';
+                ctx.textAlign = 'center';
+                ctx.fillText(r.label, x, yScale.getPixelForValue(0.27));
+            });
+            ctx.restore();
+        }
+    }]
+});
+
+const nearE = asteroids.filter(d => d.near).map(d => d.e);
+const farE = asteroids.filter(d => !d.near).map(d => d.e);
+
+new Chart(document.getElementById('barEChart'), {
+    type: 'bar',
+    data: {
+        labels: ['داخل الفجوات (7)', 'خارج الفجوات (24)', 'متوسط العينة كلها'],
+        datasets: [{
+            label: 'متوسط الاختلاف المركزي e',
+            data: [mean(nearE), mean(farE), mean(asteroids.map(d => d.e))],
+            backgroundColor: ['#fbbf24', '#38bdf8', '#f87171'],
+            borderColor: ['#fbbf24', '#38bdf8', '#f87171'],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: axisColor } },
+            tooltip: { callbacks: { label: (item) => `متوسط e = ${item.raw.toFixed(4)}` } }
+        },
+        scales: {
+            x: { ticks: { color: axisColor }, grid: { color: gridColor } },
+            y: { min: 0, max: 0.2, ticks: { color: axisColor }, grid: { color: gridColor }, title: { display: true, text: 'متوسط e', color: axisColor } }
+        }
+    }
+});
+
+const nearQ = asteroids.filter(d => d.near).map(d => d.q);
+const farQ = asteroids.filter(d => !d.near).map(d => d.q);
+
+new Chart(document.getElementById('barQChart'), {
+    type: 'bar',
+    data: {
+        labels: ['داخل الفجوات (7)', 'خارج الفجوات (24)'],
+        datasets: [{
+            label: 'متوسط الحضيض q (AU)',
+            data: [mean(nearQ), mean(farQ)],
+            backgroundColor: ['#fbbf24', '#38bdf8'],
+            borderColor: ['#fbbf24', '#38bdf8'],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: axisColor } },
+            tooltip: { callbacks: { label: (item) => `متوسط q = ${item.raw.toFixed(3)} AU` } }
+        },
+        scales: {
+            x: { ticks: { color: axisColor }, grid: { color: gridColor } },
+            y: { min: 0, max: 3, ticks: { color: axisColor }, grid: { color: gridColor }, title: { display: true, text: 'متوسط q (AU)', color: axisColor } }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
